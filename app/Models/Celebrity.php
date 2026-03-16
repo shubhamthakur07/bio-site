@@ -1,0 +1,20 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Celebrity extends Model
+{
+    protected $fillable = ['category_id', 'name', 'slug', 'profession', 'biography', 'birth_date', 'birth_place', 'profile_image'];
+
+public function category()
+{
+    return $this->belongsTo(Category::class);
+}
+
+public function posts()
+{
+    return $this->hasMany(Post::class);
+}
+}
