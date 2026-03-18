@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Celebrity extends Model
 {
@@ -17,4 +18,11 @@ public function posts()
 {
     return $this->hasMany(Post::class);
 }
+
+public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+
 }

@@ -6,20 +6,33 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Celebrity;
 use App\Models\Feedback;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 
 class CelebrityUIController extends Controller
 {
     // The Homepage: Shows all celebrities
-    public function index()
-    {
-        $categories = Category::all();
-        return Inertia::render('Public/Home', [
-            'celebrities' => Celebrity::with('category')->latest()->get(),
-             'categories' => $categories
-            ]);
+  public function index(Request $request)
+{
+    $query = Celebrity::query();
+
+    if ($request->has('search')) {
+        $searchTerm = $request->search;
+        $query->where('name', 'LIKE', "%{$searchTerm}%")
+              ->orWhere('profession', 'LIKE', "%{$searchTerm}%");
     }
+
+    return Inertia::render('Public/Home', [
+        // We order by featured FIRST, then by the newest entries
+        'celebrities' => $query->with(['category', 'user'])
+                               ->orderBy('is_featured', 'desc')
+                               ->latest()
+                               ->get(),
+        'categories' => Category::all(),
+        'filters' => $request->only(['search'])
+    ]);
+}
 
     // The Detail Page: Shows one celebrity's full story
     public function show($slug)
@@ -33,23 +46,44 @@ class CelebrityUIController extends Controller
     ]);
 }
 
-    public function feedback() {
-    return Inertia::render('Public/Feedback', [
+
+
+public function about()
+{
+    return Inertia::render('Public/About', [
         'categories' => Category::all()
     ]);
 }
 
-public function storeFeedback(Request $request) {
-    $data = $request->validate([
-        'name' => 'required|string|max:255',
-        'email' => 'required|email',
-        'message' => 'required|string',
-    ]);
+public function category($slug)
+    {
+        // 1. Find the category by slug
+        $category = Category::where('slug', $slug)->firstOrFail();
 
-    Feedback::create($data);
+        // 2. Get celebrities in this category (with their category and writer info)
+        $celebrities = Celebrity::where('category_id', $category->id)
+            ->with(['category', 'user'])
+            ->latest()
+            ->get();
 
-    session()->flash('message', 'Thank you for your feedback!');
+        // 3. Return a specific Category view
+        return Inertia::render('Public/Category', [
+            'category' => $category,
+            'celebrities' => $celebrities,
+            'categories' => Category::all() // Required for the Navbar dropdown
+        ]);
+    }
 
-    return back();
+    public function searchSuggestions(Request $request)
+{
+    $query = $request->get('query');
+
+    // Fetch only name, slug, and profession to keep the data light
+    $suggestions = \App\Models\Celebrity::where('name', 'LIKE', "%{$query}%")
+        ->select('id', 'name', 'slug', 'profession')
+        ->limit(5)
+        ->get();
+
+    return response()->json($suggestions);
 }
 }

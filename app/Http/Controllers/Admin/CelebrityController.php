@@ -99,4 +99,16 @@ public function update(Request $request, Celebrity $celebrity)
 
     return redirect()->route('celebrities.index')->with('message', 'Updated successfully!');
 }
+
+public function destroy(Celebrity $celebrity)
+{
+    // Delete the profile image if exists
+    if ($celebrity->profile_image) {
+        \Illuminate\Support\Facades\Storage::disk('public')->delete($celebrity->profile_image);
+    }
+
+    $celebrity->delete();
+
+    return redirect()->route('celebrities.index')->with('message', 'Celebrity deleted successfully!');
+}
 }

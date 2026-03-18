@@ -53,6 +53,12 @@ const showingNavigationDropdown = ref(false);
                                 >
                                     Celebrities
                                 </NavLink>
+                                <NavLink
+                                    :href="route('admin.feedback.index')"
+                                    :active="route().current('admin.feedback.*')"
+                                >
+                                    Inbox
+                                </NavLink>
                             </div>
                         </div>
 
