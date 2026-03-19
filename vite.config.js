@@ -17,4 +17,11 @@ export default defineConfig({
             },
         }),
     ],
+
+    server: {
+        https: true,
+        hmr: {
+            host: 'bio-site-production.up.railway.app',
+        },
+    },
 });

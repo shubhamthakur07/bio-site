@@ -11,13 +11,16 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // 1. TRUST RAILWAY PROXY (CRITICAL)
+        $middleware->trustProxies(at: '*');
+
+        // 2. YOUR EXISTING MIDDLEWARE
         $middleware->append(\App\Http\Middleware\ForceHttps::class);
+
         $middleware->web(append: [
             \App\Http\Middleware\HandleInertiaRequests::class,
             \Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets::class,
         ]);
-
-        //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
