@@ -13,22 +13,26 @@ use Inertia\Inertia;
 class CelebrityUIController extends Controller
 {
     // The Homepage: Shows all celebrities
-  public function index(Request $request)
+ public function index(Request $request)
 {
     $query = Celebrity::query();
 
+    // Handling Search
     if ($request->has('search')) {
         $searchTerm = $request->search;
-        $query->where('name', 'LIKE', "%{$searchTerm}%")
+        $query->where(function ($q) use ($searchTerm) {
+            $q->where('name', 'LIKE', "%{$searchTerm}%")
               ->orWhere('profession', 'LIKE', "%{$searchTerm}%");
+        });
     }
 
     return Inertia::render('Public/Home', [
-        // We order by featured FIRST, then by the newest entries
         'celebrities' => $query->with(['category', 'user'])
-                               ->orderBy('is_featured', 'desc')
-                               ->latest()
-                               ->get(),
+                                ->orderBy('is_featured', 'desc')
+                                ->latest()
+                                ->paginate(9)
+                                ->withQueryString(),
+
         'categories' => Category::all(),
         'filters' => $request->only(['search'])
     ]);

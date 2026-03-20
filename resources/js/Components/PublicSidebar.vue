@@ -37,8 +37,13 @@ const imageErrors = ref(new Set());
 // =============================================================================
 // Computed Properties
 // =============================================================================
+// Handle paginated data or plain array
+const celebritiesList = computed(() => {
+    return props.celebrities?.data || props.celebrities || [];
+});
+
 const featuredCelebrities = computed(() => {
-    return props.celebrities
+    return celebritiesList.value
         ?.filter(celeb => celeb.is_featured === 1)
         ?.slice(0, CONFIG.MAX_ITEMS) ?? [];
 });

@@ -100,9 +100,19 @@ const removeImage = () => {
 /**
  * Submit form
  */
+/**
+ * Submit form
+ */
 const submit = () => {
-    form.post(route('celebrities.update', props.celebrity.id), {
+    // Transform boolean to integer (1 or 0) for the backend
+    form.transform((data) => ({
+        ...data,
+        is_featured: data.is_featured ? 1 : 0,
+    })).post(route('celebrities.update', props.celebrity.id), {
         forceFormData: true,
+        onSuccess: () => {
+            // Optional: Show a success message
+        },
         onError: (errors) => {
             console.error('Form errors:', errors);
         }

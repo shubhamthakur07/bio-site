@@ -48,6 +48,9 @@ class CelebrityController extends Controller
             $validated['profile_image'] = $path;
         }
 
+        // Save the current user's ID as the writer
+        $validated['user_id'] = auth()->id();
+
         Celebrity::create($validated);
 
         return redirect()->route('celebrities.index')->with('message', 'Celebrity Created!');

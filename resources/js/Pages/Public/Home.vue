@@ -8,6 +8,7 @@ import { computed, ref } from 'vue';
 import PublicNavbar from '@/Components/PublicNavbar.vue';
 import PublicSidebar from '@/Components/PublicSidebar.vue';
 import PublicFooter from '@/Components/PublicFooter.vue';
+import Pagination from '@/Components/Pagination.vue';
 
 // =============================================================================
 // Constants
@@ -45,8 +46,14 @@ const imageErrors = ref(new Set());
 // =============================================================================
 // Computed Properties
 // =============================================================================
+// Get the actual celebrities array from paginated response
+const celebritiesList = computed(() => {
+    return props.celebrities?.data || props.celebrities || [];
+});
+
 const sortedCelebrities = computed(() => {
-    return [...props.celebrities].sort((a, b) => {
+    const celebrities = celebritiesList.value;
+    return [...celebrities].sort((a, b) => {
         // Sort by featured first, then by creation date
         if (b.is_featured === a.is_featured) {
             return new Date(b.created_at) - new Date(a.created_at);
@@ -54,6 +61,9 @@ const sortedCelebrities = computed(() => {
         return b.is_featured - a.is_featured;
     });
 });
+
+// Pagination links from Laravel paginator
+const paginationLinks = computed(() => props.celebrities?.links || []);
 
 const hasCelebrities = computed(() => sortedCelebrities.value.length > 0);
 
@@ -203,6 +213,9 @@ const getProfileImage = (celebrity) => {
                             </div>
                         </article>
                     </div>
+
+                    <!-- Pagination -->
+                    <Pagination :links="paginationLinks" />
                 </div>
 
                 <!-- Sidebar -->
