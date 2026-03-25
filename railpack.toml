@@ -1,0 +1,2 @@
+[build]
+nixpacks.pkgs = ["php84", "php84Extensions.composer", "php84Extensions.gd"]
